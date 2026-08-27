@@ -39,6 +39,8 @@ export default function RootLayout({
             {children}
           </div>
         </ThemeProvider>
+
+        <Analytics />
       </body>
     </html>
   );
