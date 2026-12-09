@@ -20,7 +20,13 @@ interface ApiResponse {
     contributions: ContributionCalendar;
 }
 
-export default function GithubHeatmap() {
+export default function GithubHeatmap({
+    heading = "GitHub Activity",
+    compactHeading = false,
+}: {
+    heading?: string;
+    compactHeading?: boolean;
+}) {
     const [data, setData] = useState<ApiResponse | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
@@ -91,9 +97,15 @@ export default function GithubHeatmap() {
     return (
         <section className="w-full min-w-0 overflow-hidden">
             {/* Activity Header Row */}
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-5">
-                <h2 className="font-sans font-bold text-xl sm:text-2xl tracking-tight text-zinc-900 dark:text-white">
-                    GitHub Activity
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-4">
+                <h2
+                    className={
+                        compactHeading
+                            ? "text-[1rem] font-medium tracking-[-0.01em] text-[var(--color-text)]"
+                            : "font-sans font-bold text-xl sm:text-2xl tracking-tight text-zinc-900 dark:text-white"
+                    }
+                >
+                    {heading}
                 </h2>
                 <span className="font-sans text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
                     {totalContributions.toLocaleString()} GitHub activities in the last year

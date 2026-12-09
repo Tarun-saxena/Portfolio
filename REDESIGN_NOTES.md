@@ -12,18 +12,20 @@ Branch: `redesign/minimal-editorial` (`main` untouched)
 - `components/VisitorCounter.tsx` & `components/GithubHeatmap.tsx`
 
 ### Phase 1 — Design System, Fonts, Navigation & Footer
-- `app/globals.css`: Replaced wide 1040px technical frame tokens with a centered `640px` column (`16px` mobile / `24px` sm+ side padding), faint `28px` radial dotted top fade (`.page-grid`), `.stage-dots`, light-mode default (`#ffffff` / `#1a1a1a` / `#6b6b6b` / `#ececec` / `#f6f6f6` soft card / `#c8c8c8` link underline), dark-mode tokens, `:focus-visible` outlines, and `prefers-reduced-motion` support.
+- `app/globals.css`: Replaced wide 1040px technical frame tokens with a centered `640px` column (`16px` mobile / `24px` sm+ side padding), `.stage-dots` for interactive stage canvases, light-mode default (`#ffffff` / `#1a1a1a` / `#6b6b6b` / `#ececec` / `#f6f6f6` soft card / `#c8c8c8` link underline), dark-mode tokens, `:focus-visible` outlines, and `prefers-reduced-motion` support.
 - `app/layout.tsx`: Switched to `Geist` and `Geist_Mono` via `next/font/google`, set `ThemeProvider` `defaultTheme="light"`, removed `TechnicalGrid`.
-- `components/Nav.tsx`: Single-column minimal header with `Tarun Saxena`, row of text links (`Home`, `Notes`, `Experiments`, `Work`, `About`, `Resume`), active underline, and subtle theme toggle.
+- `components/Nav.tsx`: Single-column minimal header with `Tarun Saxena`, row of text links (`Home`, `About`, `Notes`, `Experiments`, `Work`, `Resume`), active underline, Web Audio synthesized ~80ms theme-switch tick sound (respects `prefers-reduced-motion`), mute toggle (`localStorage` persisted, default ON), and subtle theme toggle.
 - `components/Footer.tsx`: Live `Asia/Kolkata` clock (`HH:MM AM/PM in Delhi`), client-side Open-Meteo weather (`30 min` `localStorage` cache, silent fallback), social icons (GitHub, X, LinkedIn, Email), and RSS link (`/rss.xml`).
 - Deleted unused legacy layout components: `components/HeroBanner.tsx`, `components/NavigationMenuModal.tsx`, `components/TechnicalGrid.tsx`, `components/ThemeAudioDock.tsx`.
 
 ### Phase 2 — Pages, Stages & Interactive Demos
 - **Home (`app/page.tsx`):**
   - `components/home/CurrentlyCard.tsx` + `content/currently.ts` + `public/currently/{1,2,3}.svg`
+  - `components/home/SkillsSection.tsx` + `content/skills.ts` (static pill chips with colored brand icons, reused on `/about`)
   - `components/home/RecentNotes.tsx`
   - `components/home/ExperimentsPreview.tsx`
   - `components/home/SelectedWork.tsx`
+  - `components/GithubHeatmap.tsx` (grayscale, horizontally scrollable inside its 640px container)
 - **Interactive 2D Canvas Stages (`components/stages/`):**
   - `components/stages/StageFrame.tsx` (`640 × 170px` dotted frame + right-margin caption hidden below `1100px`)
   - `components/stages/LoadBalancerStage.tsx` (Round robin, Least connections, Random, IP hash, 10th-click simulated node failure, request counter)

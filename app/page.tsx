@@ -3,9 +3,11 @@ import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { LoadBalancerStage } from "@/components/stages/LoadBalancerStage";
 import { CurrentlyCard } from "@/components/home/CurrentlyCard";
+import { SkillsSection } from "@/components/home/SkillsSection";
 import { RecentNotes } from "@/components/home/RecentNotes";
 import { ExperimentsPreview } from "@/components/home/ExperimentsPreview";
 import { SelectedWork } from "@/components/home/SelectedWork";
+import GithubHeatmap from "@/components/GithubHeatmap";
 
 export default function Home() {
   return (
@@ -55,9 +57,13 @@ export default function Home() {
         </section>
 
         <CurrentlyCard />
+        <SkillsSection />
         <RecentNotes />
         <ExperimentsPreview />
         <SelectedWork />
+        <div className="w-full min-w-0">
+          <GithubHeatmap heading="GitHub" compactHeading />
+        </div>
       </main>
 
       <Footer />

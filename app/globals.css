@@ -66,32 +66,6 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Faint 28px dotted grid fading out at the top of the page */
-.page-grid {
-  --grid-tile: 28px;
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 224px;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(var(--ink-rgb), 0.14) 1px, transparent 1px);
-  background-size: var(--grid-tile) var(--grid-tile);
-  background-position: center 0;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.65) 55%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 1) 0%,
-    rgba(0, 0, 0, 0.65) 55%,
-    transparent 100%
-  );
-}
-
 /* Dotted background surface for interactive stages */
 .stage-dots {
   background-color: var(--color-card-soft);

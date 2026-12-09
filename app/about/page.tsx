@@ -2,6 +2,7 @@ import React from "react";
 import type { Metadata } from "next";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
+import { SkillsSection } from "@/components/home/SkillsSection";
 import GithubHeatmap from "@/components/GithubHeatmap";
 
 export const metadata: Metadata = {
@@ -9,25 +10,6 @@ export const metadata: Metadata = {
   description:
     "19-year-old full-stack developer based in Delhi, India, focused on backend systems and DevOps.",
 };
-
-const SKILL_GROUPS = [
-  {
-    label: "Backend & Queues",
-    items: "Node.js, Express.js, BullMQ, Redis, REST APIs, Webhooks",
-  },
-  {
-    label: "Data & ORM",
-    items: "PostgreSQL, Prisma, MongoDB, SQL",
-  },
-  {
-    label: "Frontend & Monorepo",
-    items: "TypeScript, JavaScript, Next.js, React, Tailwind CSS, Turborepo",
-  },
-  {
-    label: "Infra & Observability",
-    items: "AWS (EC2), Nginx, PM2, Docker, Kubernetes, Prometheus, Grafana, GitHub",
-  },
-];
 
 const SOCIAL_LINKS = [
   { label: "GitHub", href: "https://github.com/Tarun-saxena", external: true },
@@ -84,32 +66,10 @@ export default function AboutPage() {
           </blockquote>
         </section>
 
-        <section aria-labelledby="skills-heading" className="space-y-4">
-          <h2
-            id="skills-heading"
-            className="text-[1.08rem] font-medium text-[var(--color-text)]"
-          >
-            Stack
-          </h2>
-          <dl className="divide-y divide-[var(--color-border)] border-t border-b border-[var(--color-border)]">
-            {SKILL_GROUPS.map((group) => (
-              <div
-                key={group.label}
-                className="py-3 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-6"
-              >
-                <dt className="w-40 shrink-0 text-[0.85rem] text-[var(--color-text-muted)]">
-                  {group.label}
-                </dt>
-                <dd className="text-[0.92rem] text-[var(--color-text-soft)] leading-relaxed">
-                  {group.items}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        <SkillsSection heading="Stack" />
 
         <section aria-label="GitHub contributions" className="w-full min-w-0">
-          <GithubHeatmap />
+          <GithubHeatmap heading="GitHub" compactHeading />
         </section>
 
         <section aria-labelledby="elsewhere-heading" className="space-y-3">

@@ -32,7 +32,6 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col relative">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
-          <div className="page-grid" aria-hidden="true" />
           <div className="relative z-10 flex-1 flex flex-col w-full min-h-full">
             {children}
           </div>
