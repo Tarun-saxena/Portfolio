@@ -1,9 +1,9 @@
 import React from "react";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
-import { LoadBalancerStage } from "@/components/stages/LoadBalancerStage";
-import { CurrentlyCard } from "@/components/home/CurrentlyCard";
+import { FrogPondStage } from "@/components/stages/FrogPondStage";
 import { SkillsSection } from "@/components/home/SkillsSection";
+import { SocialLinks } from "@/components/home/SocialLinks";
 import { RecentNotes } from "@/components/home/RecentNotes";
 import { ExperimentsPreview } from "@/components/home/ExperimentsPreview";
 import { SelectedWork } from "@/components/home/SelectedWork";
@@ -15,7 +15,7 @@ export default function Home() {
       <Nav />
 
       <main className="editorial-container flex-1 space-y-14">
-        <LoadBalancerStage />
+        <FrogPondStage />
 
         <section aria-labelledby="home-headline">
           <h1
@@ -54,9 +54,10 @@ export default function Home() {
               .
             </p>
           </div>
+
+          <SocialLinks />
         </section>
 
-        <CurrentlyCard />
         <SkillsSection />
         <RecentNotes />
         <ExperimentsPreview />

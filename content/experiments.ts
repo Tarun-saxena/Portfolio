@@ -24,7 +24,7 @@ export const EXPERIMENTS: ExperimentItem[] = [
     title: "Load Balancer Playground",
     description:
       "Four servers, four routing algorithms, and simulated node failures.",
-    href: "/",
+    href: "/experiments#load-balancer",
     tag: "Routing · Failover",
     kind: "load-balancer",
   },

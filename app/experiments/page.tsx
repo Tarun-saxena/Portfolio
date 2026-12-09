@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { QueueJamStage } from "@/components/stages/QueueJamStage";
+import { LoadBalancerStage } from "@/components/stages/LoadBalancerStage";
 import { RetryStormDemo } from "@/components/experiments/RetryStormDemo";
 import { EXPERIMENTS, type ExperimentKind } from "@/content/experiments";
 
@@ -189,6 +190,18 @@ export default function ExperimentsPage() {
         <div id="retry-storm" className="scroll-mt-8">
           <RetryStormDemo />
         </div>
+
+        <section id="load-balancer" className="scroll-mt-8 space-y-3">
+          <div className="space-y-1">
+            <h2 className="text-[1rem] font-medium tracking-[-0.01em] text-[var(--color-text)]">
+              Load Balancer Playground
+            </h2>
+            <p className="text-[0.88rem] text-[var(--color-text-muted)]">
+              Four servers, four routing algorithms, and simulated node failures.
+            </p>
+          </div>
+          <LoadBalancerStage />
+        </section>
       </main>
 
       <Footer />
