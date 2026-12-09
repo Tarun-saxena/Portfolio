@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import { StageFrame } from "./StageFrame";
 
-export interface NotesStageProps {
+export interface BlogStageProps {
   titles?: string[];
 }
 
@@ -131,7 +131,7 @@ function readThemeColors(): ThemeColors {
   return { isDark, inkRgb };
 }
 
-export function NotesStage({ titles }: NotesStageProps) {
+export function BlogStage({ titles }: BlogStageProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const titlesKey = (titles ?? []).join("\u0000");
 
@@ -489,14 +489,14 @@ export function NotesStage({ titles }: NotesStageProps) {
   }, [words]);
 
   return (
-    <StageFrame caption="Drawn from the words in my latest notes.">
+    <StageFrame caption="Drawn from the words in my latest posts.">
       <canvas
         ref={canvasRef}
-        aria-label="Interactive constellation of words from notes. Move cursor to gently push nodes away."
+        aria-label="Interactive constellation of words from blog posts. Move cursor to gently push nodes away."
         className="block w-full h-full select-none touch-pan-y"
       />
     </StageFrame>
   );
 }
 
-export default NotesStage;
+export default BlogStage;

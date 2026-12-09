@@ -5,6 +5,7 @@ export interface StageFrameProps {
   caption?: React.ReactNode;
   controls?: React.ReactNode;
   className?: string;
+  stageClassName?: string;
 }
 
 export function StageFrame({
@@ -12,12 +13,13 @@ export function StageFrame({
   caption,
   controls,
   className,
+  stageClassName = "h-[170px]",
 }: StageFrameProps) {
   const wrapperClass = className ? `relative w-full ${className}` : "relative w-full";
 
   return (
     <div className={wrapperClass}>
-      <div className="h-[170px] w-full rounded-xl stage-dots relative overflow-hidden">
+      <div className={`${stageClassName} w-full rounded-xl stage-dots relative overflow-hidden`}>
         {children}
       </div>
 
