@@ -1,19 +1,14 @@
-import React from "react";
+import { redirect } from "next/navigation";
 
 interface Params {
-    slug: string;
+  slug: string;
 }
 
-export default async function BlogPostPage({
-    params,
+export default async function BlogPostRedirectPage({
+  params,
 }: {
-    params: Promise<Params>;
+  params: Promise<Params>;
 }) {
-    const { slug } = await params;
-    return (
-        <div className="p-8">
-            <h1 className="text-2xl font-bold">Blog Post: {slug}</h1>
-            <p>Post content coming soon!</p>
-        </div>
-    );
+  const { slug } = await params;
+  redirect(`/notes/${slug}`);
 }
