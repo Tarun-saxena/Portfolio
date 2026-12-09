@@ -11,17 +11,21 @@ export async function POST(req: NextRequest) {
     const ipHash = hashIp(ip);
 
     try {
-        await prisma.uniqueVisitor.upsert({
-            where: { ipHash },
-            update: {},
-            create: { ipHash },
-        });
+        const rows = await prisma.$queryRaw<{ count: number }[]>`
+            WITH ins AS (
+                INSERT INTO "UniqueVisitor" ("ipHash")
+                VALUES (${ipHash})
+                ON CONFLICT ("ipHash") DO NOTHING
+            )
+            SELECT COUNT(*)::int AS count FROM "UniqueVisitor"
+        `;
+        const count = rows[0]?.count ?? 0;
+        return NextResponse.json({ count });
     } catch (err) {
-        console.error("visitor upsert failed", err);
+        console.error("visitor upsert/count failed", err);
+        const count = await prisma.uniqueVisitor.count();
+        return NextResponse.json({ count });
     }
-
-    const count = await prisma.uniqueVisitor.count();
-    return NextResponse.json({ count });
 }
 
 export async function GET() {

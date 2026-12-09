@@ -2,6 +2,7 @@
 
 import React from "react";
 import { SectionHeader } from "./ui/Primitives";
+import { AGE } from "@/content/config";
 
 export function AboutSection() {
     return (
@@ -14,7 +15,7 @@ export function AboutSection() {
                     <p>
                         I&apos;m a{" "}
                         <strong className="text-zinc-900 dark:text-white font-semibold underline decoration-zinc-300 dark:decoration-zinc-700 underline-offset-4">
-                            19-year-old full stack developer
+                            {AGE}-year-old full stack developer
                         </strong>{" "}
                         based in Delhi, India, with a strong lean toward{" "}
                         <strong className="text-zinc-900 dark:text-white font-semibold underline decoration-zinc-300 dark:decoration-zinc-700 underline-offset-4">

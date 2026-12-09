@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/db";
 
 interface Params {
@@ -34,6 +35,9 @@ export async function PATCH(
             },
         });
 
+        revalidateTag("projects", "max");
+        revalidatePath("/");
+        revalidatePath("/projects");
         return NextResponse.json(updatedProject);
     } catch (err: any) {
         if (err.code === "P2002") {
@@ -61,6 +65,9 @@ export async function DELETE(
         await prisma.project.delete({
             where: { id: projectId },
         });
+        revalidateTag("projects", "max");
+        revalidatePath("/");
+        revalidatePath("/projects");
         return NextResponse.json({ success: true });
     } catch (err: any) {
         if (err.code === "P2025") {
