@@ -1,24 +1,22 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next"
-import { Inter, Lora } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { TechnicalGrid } from "@/components/TechnicalGrid";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const geistSans = Geist({
+  variable: "--font-geist-sans",
   subsets: ["latin"],
 });
 
-const lora = Lora({
-  variable: "--font-lora",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Tarun | Portfolio",
-  description: "Personal portfolio website",
+  title: "Tarun Saxena",
+  description: "Full-stack & backend developer, DevOps enthusiast based in Delhi, India.",
 };
 
 export default function RootLayout({
@@ -29,17 +27,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${lora.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-white dark:bg-[#0a0a0a] text-zinc-900 dark:text-zinc-50 relative">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-          <TechnicalGrid />
+      <body className="min-h-full flex flex-col relative">
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+          <div className="page-grid" aria-hidden="true" />
           <div className="relative z-10 flex-1 flex flex-col w-full min-h-full">
             {children}
           </div>
         </ThemeProvider>
-
         <Analytics />
       </body>
     </html>

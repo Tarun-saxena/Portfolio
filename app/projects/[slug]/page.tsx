@@ -2,8 +2,8 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ThemeAudioDock } from "@/components/ThemeAudioDock";
-import { SectionFrame, Crosshair } from "@/components/ui/Primitives";
+import { Nav } from "@/components/Nav";
+import { Footer } from "@/components/Footer";
 import { Project } from "@/components/ProjectsSection";
 import { HiOutlineExternalLink } from "react-icons/hi";
 import { FiGithub, FiFileText, FiArrowLeft } from "react-icons/fi";
@@ -131,23 +131,11 @@ export default async function ProjectPage({
     };
 
     return (
-        <div className="min-h-screen bg-transparent text-zinc-900 dark:text-zinc-50 flex flex-col font-sans transition-colors duration-200">
-            {/* Empty Header / Navbar Section Frame */}
-            <header className="w-full border-b border-[var(--border)] bg-[#fafafa] dark:bg-[#090909] sticky top-0 z-40 transition-colors duration-200">
-                <div className="max-w-[1040px] mx-auto px-4 sm:px-6 md:px-8 h-[52px] flex items-center relative">
-                    {/* Left & Right 1px Vertical Boundary Lines */}
-                    <div className="absolute top-0 bottom-0 left-0 w-[1px] bg-[var(--border)] pointer-events-none" />
-                    <div className="absolute top-0 bottom-0 right-0 w-[1px] bg-[var(--border)] pointer-events-none" />
+        <div className="min-h-screen flex flex-col">
+            <Nav />
 
-                    <Crosshair className="-bottom-[5px] -left-[5px]" />
-                    <Crosshair className="-bottom-[5px] -right-[5px]" />
-                </div>
-            </header>
-
-            {/* Main Content Frame matching the 1040px architectural frame */}
-            <main className="w-full flex-1">
-                <SectionFrame showTopCrosshairs={false} showBottomCrosshairs={true}>
-                    <div className="flex flex-col gap-5 sm:gap-6 py-2">
+            <main className="editorial-container flex-1">
+                <div className="flex flex-col gap-5 sm:gap-6 py-2">
                         {/* Top Sub-Header & Breadcrumb Bar */}
                         <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
                             <Link
@@ -331,40 +319,35 @@ export default async function ProjectPage({
                             </div>
                         )}
                     </div>
-                </SectionFrame>
+
+                    <div className="py-6 mt-6 border-t border-[var(--color-border)] flex flex-col gap-4">
+                        <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                            STACK USED
+                        </h3>
+                        <div className="flex items-center gap-3 flex-wrap">
+                            {project.techStack.map((techKey, idx) => {
+                                const key = techKey.toLowerCase();
+                                const techInfo = STACK_MAP[key] || {
+                                    label: techKey,
+                                    icon: <SiJavascript className="w-4 h-4 text-[#F7DF1E]" />,
+                                };
+                                return (
+                                    <div
+                                        key={idx}
+                                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg font-sans text-xs bg-[var(--color-card-soft)] text-[var(--color-text)] select-none"
+                                    >
+                                        <span className="shrink-0 flex items-center justify-center pointer-events-none">
+                                            {techInfo.icon}
+                                        </span>
+                                        <span className="pointer-events-none">{techInfo.label}</span>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
             </main>
 
-            {/* Bottom Stack used Section (Replaces Footer) */}
-            <SectionFrame showTopCrosshairs={true} showBottomCrosshairs={true} noBottomBorder={true}>
-                <div className="py-6 flex flex-col gap-4">
-                    <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                        STACK USED
-                    </h3>
-                    <div className="flex items-center gap-3 flex-wrap">
-                        {project.techStack.map((techKey, idx) => {
-                            const key = techKey.toLowerCase();
-                            const techInfo = STACK_MAP[key] || {
-                                label: techKey,
-                                icon: <SiJavascript className="w-4 h-4 text-[#F7DF1E]" />,
-                            };
-                            return (
-                                <div
-                                    key={idx}
-                                    className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-lg font-sans font-semibold text-xs sm:text-sm bg-white text-[#111111] dark:bg-[#111111] dark:text-[#f5f5f5] border border-black/15 dark:border-white/12 shadow-[0_2px_4px_rgba(0,0,0,0.05)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.25)] hover:-translate-y-[1px] transition-all select-none"
-                                >
-                                    <span className="shrink-0 flex items-center justify-center pointer-events-none">
-                                        {techInfo.icon}
-                                    </span>
-                                    <span className="pointer-events-none">{techInfo.label}</span>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-            </SectionFrame>
-
-            {/* Floating Dock */}
-            <ThemeAudioDock />
+            <Footer />
         </div>
     );
 }
