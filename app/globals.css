@@ -13,10 +13,16 @@
   --color-card-soft: #f6f6f6;
   --color-frame-fill: #f6f6f6;
   --color-underline-nav: #1a1a1a;
-  --color-underline-link: #c8c8c8;
+  --color-underline-link: #1a1a1a;
   --ink-rgb: 26, 26, 26;
   --max-width: 640px;
   --spacing-page: 16px;
+  --text-page-headline: 26px;
+  --text-section-heading: 18px;
+  --text-card-title: 15px;
+  --text-body: 14.5px;
+  --text-meta: 13px;
+  --text-meta-sm: 12px;
   color-scheme: light;
 }
 
@@ -31,7 +37,7 @@ html.dark,
   --color-card-soft: #1b1b1b;
   --color-frame-fill: #1b1b1b;
   --color-underline-nav: #ececec;
-  --color-underline-link: #4c4c4c;
+  --color-underline-link: #ececec;
   --ink-rgb: 236, 236, 236;
   color-scheme: dark;
 }
@@ -39,6 +45,7 @@ html.dark,
 @media (min-width: 640px) {
   :root {
     --spacing-page: 24px;
+    --text-section-heading: 20px;
   }
 }
 
@@ -84,15 +91,24 @@ body {
 
 .editorial-link {
   color: var(--color-text);
+  font-weight: 500;
   text-decoration: underline;
   text-decoration-color: var(--color-underline-link);
   text-underline-offset: 3px;
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: 1.5px;
   transition: text-decoration-color 0.15s ease, color 0.15s ease;
 }
 
 .editorial-link:hover {
   text-decoration-color: var(--color-text);
+}
+
+.section-heading {
+  font-size: var(--text-section-heading);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.375;
+  color: var(--color-text);
 }
 
 /* Accessible keyboard focus indicator */

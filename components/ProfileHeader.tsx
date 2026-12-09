@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SocialHoverCard } from "./SocialHoverCard";
+import { AGE } from "@/content/config";
 
 export function ProfileHeader() {
     return (
@@ -32,7 +33,7 @@ export function ProfileHeader() {
                     </div>
 
                     <p className="font-serif italic text-xs sm:text-sm md:text-base text-zinc-500 dark:text-zinc-400">
-                        19y · fullstack · devops
+                        {AGE}y · fullstack · devops
                     </p>
                 </div>
             </div>
