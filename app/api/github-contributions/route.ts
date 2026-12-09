@@ -1,6 +1,27 @@
 import { NextResponse } from "next/server";
+import { unstable_cache } from "next/cache";
 
 const GITHUB_GRAPHQL_API = "https://api.github.com/graphql";
+const CACHE_HEADERS = {
+    "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+};
+
+interface ContributionCalendar {
+    totalContributions: number;
+    weeks: {
+        contributionDays: {
+            color: string;
+            contributionCount: number;
+            date: string;
+            weekday: number;
+        }[];
+    }[];
+}
+
+let lastCachedGithubResult: {
+    provider: string;
+    contributions: ContributionCalendar;
+} | null = null;
 
 const QUERY = `
   query($username: String!, $from: DateTime!, $to: DateTime!) {
@@ -74,29 +95,20 @@ function generateMockContributions() {
     };
 }
 
-export async function GET() {
-    const username = process.env.GITHUB_USERNAME;
-    const token = process.env.GITHUB_TOKEN;
+const fetchGithubCalendar = unstable_cache(
+    async (username: string, token: string): Promise<ContributionCalendar> => {
+        const to = new Date();
+        to.setUTCHours(23, 59, 59, 999);
+        const from = new Date(to);
+        from.setUTCFullYear(to.getUTCFullYear() - 1);
+        from.setUTCHours(0, 0, 0, 0);
 
-    if (!username || !token) {
-        console.warn("GITHUB_USERNAME or GITHUB_TOKEN environment variables are missing. Serving realistic mock contributions.");
-        return NextResponse.json({
-            provider: "mock",
-            contributions: generateMockContributions(),
-        });
-    }
+        const variables = {
+            username,
+            from: from.toISOString(),
+            to: to.toISOString(),
+        };
 
-    const to = new Date();
-    const from = new Date();
-    from.setFullYear(to.getFullYear() - 1);
-
-    const variables = {
-        username,
-        from: from.toISOString(),
-        to: to.toISOString(),
-    };
-
-    try {
         const res = await fetch(GITHUB_GRAPHQL_API, {
             method: "POST",
             headers: {
@@ -104,7 +116,7 @@ export async function GET() {
                 Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify({ query: QUERY, variables }),
-            next: { revalidate: 3600 }, // Cache in Next.js for 1 hour
+            next: { revalidate: 3600 },
         });
 
         if (!res.ok) {
@@ -112,27 +124,63 @@ export async function GET() {
         }
 
         const data = await res.json();
-        
+
         if (data.errors) {
             console.error("GitHub GraphQL errors:", data.errors);
             throw new Error("GitHub GraphQL query errors");
         }
 
-        const calendar = data.data?.user?.contributionsCollection?.contributionCalendar;
+        const calendar = data.data?.user?.contributionsCollection?.contributionCalendar as
+            | ContributionCalendar
+            | undefined;
         if (!calendar) {
             throw new Error("Invalid GitHub user response or calendar data");
         }
 
-        return NextResponse.json({
+        return calendar;
+    },
+    ["github-contributions"],
+    { revalidate: 3600, tags: ["github-contributions"] }
+);
+
+export async function GET() {
+    const username = process.env.GITHUB_USERNAME;
+    const token = process.env.GITHUB_TOKEN;
+
+    if (!username || !token) {
+        console.warn("GITHUB_USERNAME or GITHUB_TOKEN environment variables are missing. Serving realistic mock contributions.");
+        return NextResponse.json(
+            {
+                provider: "mock",
+                contributions: generateMockContributions(),
+            },
+            { headers: CACHE_HEADERS }
+        );
+    }
+
+    try {
+        const calendar = await fetchGithubCalendar(username, token);
+        const payload = {
             provider: "github",
             contributions: calendar,
-        });
-    } catch (err: any) {
-        console.error("Failed to fetch from GitHub API:", err.message);
-        // Fallback to mock data on error so site doesn't crash
-        return NextResponse.json({
-            provider: "fallback-mock",
-            contributions: generateMockContributions(),
-        });
+        };
+        lastCachedGithubResult = payload;
+
+        return NextResponse.json(payload, { headers: CACHE_HEADERS });
+    } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        console.error("Failed to fetch from GitHub API:", message);
+        if (lastCachedGithubResult) {
+            return NextResponse.json(lastCachedGithubResult, {
+                headers: CACHE_HEADERS,
+            });
+        }
+        return NextResponse.json(
+            {
+                provider: "fallback-mock",
+                contributions: generateMockContributions(),
+            },
+            { headers: CACHE_HEADERS }
+        );
     }
 }

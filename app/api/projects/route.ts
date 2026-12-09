@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/db";
 
 // Public — anyone can fetch the project list
@@ -33,6 +34,9 @@ export async function POST(req: NextRequest) {
                 order: order ?? 0,
             },
         });
+        revalidateTag("projects", "max");
+        revalidatePath("/");
+        revalidatePath("/projects");
         return NextResponse.json(project, { status: 201 });
     } catch (err: any) {
         if (err.code === "P2002") {

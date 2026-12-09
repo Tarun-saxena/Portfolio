@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/db";
 
 export async function PATCH(req: NextRequest) {
@@ -20,6 +21,9 @@ export async function PATCH(req: NextRequest) {
             )
         );
 
+        revalidateTag("projects", "max");
+        revalidatePath("/");
+        revalidatePath("/projects");
         return NextResponse.json({ success: true });
     } catch (err: any) {
         console.error("batch reorder failed", err);
