@@ -1,4 +1,13 @@
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
+import {
+  PROJECT_STATUS,
+  resolveProjectStatus,
+  type ProjectStatus,
+} from "@/lib/project-status";
+
+export { PROJECT_STATUS, resolveProjectStatus, type ProjectStatus };
 
 export interface ProjectScreenshot {
   title: string;
@@ -12,7 +21,7 @@ export interface ProjectItem {
   title: string;
   slug: string;
   description: string;
-  status: string;
+  status: ProjectStatus;
   techStack: string[];
   imageUrl: string | null;
   projectUrl: string | null;
@@ -42,28 +51,28 @@ const EDITORIAL_META_BY_SLUG: Record<string, EditorialMeta> = {
     year: "2026",
     githubUrl: "https://github.com/Tarun-saxena/Argus",
     overview: [
-      "Contributing to open source sounds simple until you actually try it. Good-first-issue labels are often stale, already claimed, or quietly require deep codebase knowledge.",
-      "Argus removes that friction by continuously scanning GitHub repositories with conditional ETag polling, running Gemini AI classification on new issues, and computing a personalized 0-100 match score against your stack.",
+      "I kept wasting hours digging through GitHub repos for good-first-issues that were already claimed, outdated, or too deep in the codebase. I built Argus to watch repositories I care about and score incoming issues against my actual stack.",
+      "The main constraint was staying well under GitHub's rate limit while polling dozens of repos. Each repository stores its last ETag header and sends conditional requests, so 304 Not Modified responses cost zero quota and only new issues reach the BullMQ and Gemini worker.",
     ],
     architecture: [
       {
         label: "web (Next.js 16)",
-        detail: "Landing page, personalized issue feed, repository tracking, and keyboard-first triage UI (J/K, B/C/I).",
+        detail: "Issue feed, repo tracker, and keyboard-first triage UI (J/K, B/C/I).",
       },
       {
         label: "http-server (Express)",
-        detail: "REST API handling GitHub OAuth, JWT session cookies, user skill profiles, and PostgreSQL queries.",
+        detail: "GitHub OAuth, JWT session cookies, skill profiles, and PostgreSQL queries.",
       },
       {
         label: "worker (BullMQ + Gemini)",
-        detail: "Standalone Node worker using GitHub ETag headers to preserve rate limits, scoring difficulty and fit.",
+        detail: "ETag polling loop, difficulty classification, and 0–100 match scoring.",
       },
     ],
     screenshots: [
       {
         title: "Issue triage feed",
         caption: "Argus dashboard preview",
-        imageUrl: "/argus-preview.png",
+        imageUrl: "/argus-preview.webp",
         kind: "image",
       },
       {
@@ -83,21 +92,21 @@ const EDITORIAL_META_BY_SLUG: Record<string, EditorialMeta> = {
     githubUrl: "https://github.com/Tarun-saxena/DraftlyAi-ChromeExtension",
     backendGithubUrl: "https://github.com/Tarun-saxena/DraftlyAi-Backend",
     overview: [
-      "DraftlyAi is a Manifest V3 Chrome extension that helps you write thoughtful replies without staring at a blank comment box or rewriting the same point five times.",
-      "Its content script detects focused textarea and contenteditable inputs on X, LinkedIn, Threads, and blogs, reads immediate post context, and inserts a concise draft directly into the host editor's input pipeline.",
+      "Writing replies across X, LinkedIn, and Threads meant constantly switching tabs or staring at an empty comment box. I built a Manifest V3 Chrome extension that reads the post you're replying to and drops a concise draft straight into the editor.",
+      "Modern React and Lexical editors ignore plain element.value assignments, so the content script dispatches synthetic input events to update the host editor's internal state cleanly.",
     ],
     architecture: [
       {
-        label: "Chrome Extension (Manifest V3)",
-        detail: "React + Vite + Tailwind popup and content script tracking active comment boxes across SPAs.",
+        label: "extension (Manifest V3)",
+        detail: "React + Vite popup and content script tracking active textarea and contenteditable nodes.",
       },
       {
-        label: "Backend API (Node / Express)",
-        detail: "Stateless prompt assembly and generation endpoint with zero stored user comments.",
+        label: "api (Node / Express)",
+        detail: "Stateless prompt assembly and generation endpoint; zero user comments stored.",
       },
       {
-        label: "DOM insertion pipeline",
-        detail: "Dispatches synthetic input events so React and Lexical editors register inserted drafts cleanly.",
+        label: "dom-bridge",
+        detail: "Synthetic input event dispatcher compatible with React and Lexical editors.",
       },
     ],
     screenshots: [
@@ -116,38 +125,22 @@ const EDITORIAL_META_BY_SLUG: Record<string, EditorialMeta> = {
   },
   "retry-storm-simulator": {
     year: "2026",
-    githubUrl: "https://github.com/Tarun-saxena",
-    demoHref: "/experiments#retry-storm",
+    githubUrl: "https://github.com/Tarun-saxena/bullmq-retry-storm-sim",
     overview: [
-      "An interactive in-browser BullMQ failure and backoff simulator built to visualize why synchronized retries crush recovering upstreams.",
-      "Adjust failure rate, base retry delay, max retries, and backoff strategy (fixed, exponential, or exponential + full jitter) to compare peak retries per second and dead-letter spillover.",
+      "Fixed-interval retries look harmless until a downstream API goes down for 3 seconds and every failed job wakes up at the exact same millisecond. I built this harness to measure how different BullMQ backoff settings behave when a dependency recovers.",
+      "Running 300 concurrent jobs against a 60 req/s API cap showed why plain exponential backoff still causes synchronized spikes, while exponential backoff with full jitter spreads the load cleanly under capacity.",
     ],
     architecture: [
       {
-        label: "Discrete-tick queue engine",
-        detail: "Simulates worker concurrency, transient upstream error rates, and delayed retry scheduling in real time.",
+        label: "harness (BullMQ + Redis)",
+        detail: "Simulates 300 concurrent jobs, a 3s downstream outage, and a 60 req/s API cap.",
       },
       {
-        label: "Backoff strategies",
-        detail: "Side-by-side comparison of fixed intervals, exponential powers of two, and full jitter.",
-      },
-      {
-        label: "Live throughput chart",
-        detail: "Plots retries/sec spikes and computes total attempts, failed jobs, and peak concurrency.",
+        label: "backoff-strategies",
+        detail: "Benchmarks exponential, exponential + full jitter, and exponential + equal jitter.",
       },
     ],
-    screenshots: [
-      {
-        title: "Retry spike chart",
-        caption: "Exponential vs jittered backoff wave",
-        kind: "metrics",
-      },
-      {
-        title: "Worker queue loop",
-        caption: "Incoming jobs -> failure gate -> jittered delay -> DLQ",
-        kind: "diagram",
-      },
-    ],
+    screenshots: [],
   },
 };
 
@@ -157,8 +150,8 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     title: "Argus",
     slug: "argus",
     description:
-      "Find open-source issues that actually fit you. Argus scans GitHub repos with ETag polling, scores difficulty with Gemini AI, and ranks matches.",
-    status: "live",
+      "Finds open source issues that fit your skills. It scans GitHub repos and uses Gemini to rate how hard each issue is.",
+    status: resolveProjectStatus("argus", "https://github.com/Tarun-saxena/Argus"),
     techStack: [
       "nextjs",
       "react",
@@ -171,7 +164,7 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
       "prisma",
       "docker",
     ],
-    imageUrl: "/argus-preview.png",
+    imageUrl: "/argus-preview.webp",
     projectUrl: "https://github.com/Tarun-saxena/Argus",
     pinned: true,
     order: 1,
@@ -179,36 +172,57 @@ export const DEFAULT_PROJECTS: ProjectItem[] = [
     screenshots: EDITORIAL_META_BY_SLUG.argus.screenshots ?? [],
   },
   {
+    id: 3,
+    title: "Retry Storm Simulator",
+    slug: "retry-storm-simulator",
+    description:
+      "Compares how different queue retry settings behave when an API goes down, and which ones avoid a retry storm.",
+    status: resolveProjectStatus(
+      "retry-storm-simulator",
+      "https://github.com/Tarun-saxena/bullmq-retry-storm-sim"
+    ),
+    techStack: ["Node.js", "BullMQ", "Redis"],
+    imageUrl: "/projects/retry-storm-chart-black.webp",
+    projectUrl: "https://github.com/Tarun-saxena/bullmq-retry-storm-sim",
+    pinned: false,
+    order: 2,
+    ...EDITORIAL_META_BY_SLUG["retry-storm-simulator"],
+    screenshots: [],
+  },
+  {
     id: 2,
     title: "DraftlyAi",
     slug: "draftly-ai",
     description:
       "AI-powered Manifest V3 Chrome extension that detects comment boxes on X, LinkedIn, Threads, and blogs to insert context-aware reply drafts.",
-    status: "live",
+    status: resolveProjectStatus(
+      "draftly-ai",
+      "https://github.com/Tarun-saxena/DraftlyAi-ChromeExtension"
+    ),
     techStack: ["chrome", "react", "typescript", "tailwind", "nodejs", "express"],
     imageUrl: "/draftlyai-preview.png",
     projectUrl: "https://github.com/Tarun-saxena/DraftlyAi-ChromeExtension",
     pinned: true,
-    order: 2,
+    order: 3,
     ...EDITORIAL_META_BY_SLUG["draftly-ai"],
     screenshots: EDITORIAL_META_BY_SLUG["draftly-ai"].screenshots ?? [],
   },
-  {
-    id: 3,
-    title: "Retry-Storm Simulator",
-    slug: "retry-storm-simulator",
-    description:
-      "Interactive BullMQ retry-storm simulator comparing fixed, exponential, and jittered backoff under high failure rates.",
-    status: "live",
-    techStack: ["typescript", "nextjs", "bullmq", "redis"],
-    imageUrl: null,
-    projectUrl: "/experiments#retry-storm",
-    pinned: false,
-    order: 3,
-    ...EDITORIAL_META_BY_SLUG["retry-storm-simulator"],
-    screenshots: EDITORIAL_META_BY_SLUG["retry-storm-simulator"].screenshots ?? [],
-  },
 ];
+
+function normalizeImageUrl(imageUrl: string | null): string | null {
+  if (!imageUrl) return null;
+  if (imageUrl === "/argus-preview.png") return "/argus-preview.webp";
+  if (
+    imageUrl === "/work/retry-storm-chart-black.png" ||
+    imageUrl === "/projects/retry-storm-chart-black.png"
+  ) {
+    return "/projects/retry-storm-chart-black.webp";
+  }
+  if (imageUrl.startsWith("/work/")) {
+    return imageUrl.replace(/^\/work\//, "/projects/");
+  }
+  return imageUrl;
+}
 
 function enrichProject(row: {
   id: number;
@@ -228,12 +242,14 @@ function enrichProject(row: {
     meta?.year ??
     (row.createdAt ? String(new Date(row.createdAt).getFullYear()) : "2026");
 
-  const defaultScreenshots: ProjectScreenshot[] = row.imageUrl
+  const normalizedImageUrl = normalizeImageUrl(row.imageUrl);
+
+  const defaultScreenshots: ProjectScreenshot[] = normalizedImageUrl
     ? [
         {
           title: `${row.title} preview`,
           caption: row.title,
-          imageUrl: row.imageUrl,
+          imageUrl: normalizedImageUrl,
           kind: "image",
         },
       ]
@@ -247,8 +263,8 @@ function enrichProject(row: {
 
   const screenshots = meta?.screenshots
     ? meta.screenshots.map((shot, idx) =>
-        idx === 0 && shot.kind === "image" && row.imageUrl
-          ? { ...shot, imageUrl: row.imageUrl }
+        idx === 0 && shot.kind === "image" && normalizedImageUrl
+          ? { ...shot, imageUrl: normalizedImageUrl }
           : shot
       )
     : defaultScreenshots;
@@ -258,9 +274,9 @@ function enrichProject(row: {
     title: row.title,
     slug: row.slug,
     description: row.description,
-    status: row.status,
+    status: resolveProjectStatus(row.slug, row.projectUrl),
     techStack: row.techStack,
-    imageUrl: row.imageUrl,
+    imageUrl: normalizedImageUrl,
     projectUrl: row.projectUrl,
     pinned: row.pinned,
     order: row.order,
@@ -274,30 +290,41 @@ function enrichProject(row: {
   };
 }
 
-export async function getProjects(): Promise<ProjectItem[]> {
-  try {
-    const rows = await prisma.project.findMany({
-      orderBy: [{ pinned: "desc" }, { order: "asc" }, { createdAt: "desc" }],
-    });
-    if (rows.length > 0) {
-      return rows.map(enrichProject);
+const FEATURED_SLUG_ORDER: Record<string, number> = {
+  argus: 0,
+  "retry-storm-simulator": 1,
+  "draftly-ai": 2,
+};
+
+const getCachedProjects = unstable_cache(
+  async (): Promise<ProjectItem[]> => {
+    try {
+      const rows = await prisma.project.findMany({
+        orderBy: [{ pinned: "desc" }, { order: "asc" }, { createdAt: "desc" }],
+      });
+      if (rows.length > 0) {
+        return rows
+          .map(enrichProject)
+          .sort((a, b) => {
+            const rankA = FEATURED_SLUG_ORDER[a.slug] ?? Number.MAX_SAFE_INTEGER;
+            const rankB = FEATURED_SLUG_ORDER[b.slug] ?? Number.MAX_SAFE_INTEGER;
+            return rankA - rankB;
+          });
+      }
+    } catch (err) {
+      console.warn("Falling back to DEFAULT_PROJECTS:", err);
     }
-  } catch (err) {
-    console.warn("Falling back to DEFAULT_PROJECTS:", err);
-  }
-  return DEFAULT_PROJECTS;
-}
+    return DEFAULT_PROJECTS;
+  },
+  ["projects"],
+  { tags: ["projects"], revalidate: 300 }
+);
+
+export const getProjects = cache(async (): Promise<ProjectItem[]> => {
+  return getCachedProjects();
+});
 
 export async function getProjectBySlug(slug: string): Promise<ProjectItem | null> {
-  try {
-    const row = await prisma.project.findUnique({
-      where: { slug },
-    });
-    if (row) {
-      return enrichProject(row);
-    }
-  } catch (err) {
-    console.warn(`Falling back to DEFAULT_PROJECTS for slug "${slug}":`, err);
-  }
-  return DEFAULT_PROJECTS.find((p) => p.slug === slug) ?? null;
+  const projects = await getProjects();
+  return projects.find((p) => p.slug === slug) ?? null;
 }

@@ -1,27 +1,40 @@
+export type SkillGroup = "Frontend" | "Backend" | "Data" | "DevOps";
+
+export const SKILL_GROUPS: SkillGroup[] = [
+  "Frontend",
+  "Backend",
+  "Data",
+  "DevOps",
+];
+
 export interface SkillDefinition {
   id: string;
   name: string;
+  group: SkillGroup;
 }
 
 export const SKILLS: SkillDefinition[] = [
-  { id: "react", name: "React" },
-  { id: "nextjs", name: "Next.js" },
-  { id: "typescript", name: "TypeScript" },
-  { id: "nodejs", name: "Node.js" },
-  { id: "mongodb", name: "MongoDB" },
-  { id: "javascript", name: "JavaScript" },
-  { id: "prisma", name: "Prisma" },
-  { id: "bullmq", name: "BullMQ" },
-  { id: "redis", name: "Redis" },
-  { id: "docker", name: "Docker" },
-  { id: "tailwind", name: "Tailwind CSS" },
-  { id: "aws", name: "AWS" },
-  { id: "express", name: "Express.js" },
-  { id: "github", name: "GitHub" },
-  { id: "prometheus", name: "Prometheus" },
-  { id: "grafana", name: "Grafana" },
-  { id: "postgresql", name: "PostgreSQL" },
-  { id: "kubernetes", name: "Kubernetes" },
-  { id: "postman", name: "Postman" },
-  { id: "sql", name: "SQL" },
+  { id: "react", name: "React", group: "Frontend" },
+  { id: "nextjs", name: "Next.js", group: "Frontend" },
+  { id: "javascript", name: "JavaScript", group: "Frontend" },
+  { id: "typescript", name: "TypeScript", group: "Frontend" },
+  { id: "tailwind", name: "Tailwind CSS", group: "Frontend" },
+
+  { id: "nodejs", name: "Node.js", group: "Backend" },
+  { id: "express", name: "Express.js", group: "Backend" },
+  { id: "bullmq", name: "BullMQ", group: "Backend" },
+  { id: "redis", name: "Redis", group: "Backend" },
+
+  { id: "postgresql", name: "PostgreSQL", group: "Data" },
+  { id: "mongodb", name: "MongoDB", group: "Data" },
+  { id: "prisma", name: "Prisma", group: "Data" },
+  { id: "sql", name: "SQL", group: "Data" },
+
+  { id: "docker", name: "Docker", group: "DevOps" },
+  { id: "kubernetes", name: "Kubernetes", group: "DevOps" },
+  { id: "aws", name: "AWS", group: "DevOps" },
+  { id: "github", name: "GitHub", group: "DevOps" },
+  { id: "prometheus", name: "Prometheus", group: "DevOps" },
+  { id: "grafana", name: "Grafana", group: "DevOps" },
+  { id: "postman", name: "Postman", group: "DevOps" },
 ];
