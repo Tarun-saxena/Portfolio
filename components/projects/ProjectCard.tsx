@@ -15,31 +15,29 @@ export interface ProjectCardData {
 
 const STATUS_META: Record<
   ProjectStatus,
-  { label: string; dotClass: string }
+  { label: string; textClass: string }
 > = {
   live: {
     label: "Live",
-    dotClass: "bg-emerald-500",
+    textClass: "text-emerald-600 dark:text-emerald-400",
   },
   building: {
     label: "Building",
-    dotClass: "bg-amber-500",
+    textClass: "text-amber-600 dark:text-amber-400",
   },
   "open-source": {
     label: "Open source",
-    dotClass: "bg-[#8a8a8a] dark:bg-[#737373]",
+    textClass: "text-[#5c5c5c] dark:text-[#a3a3a3]",
   },
 };
 
 export function ProjectStatusPill({ status }: { status: ProjectStatus }) {
   const meta = STATUS_META[status] ?? STATUS_META.building;
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ececec] dark:border-[#262626] px-2 py-1 text-[12px] leading-none text-[var(--color-text-soft)] shrink-0">
-      <span
-        className={`w-1.5 h-1.5 rounded-full shrink-0 ${meta.dotClass}`}
-        aria-hidden="true"
-      />
-      <span>{meta.label}</span>
+    <span
+      className={`text-[12px] font-medium leading-none shrink-0 ${meta.textClass}`}
+    >
+      {meta.label}
     </span>
   );
 }
@@ -63,7 +61,7 @@ export function ProjectCard({
     .slice(0, 5);
 
   return (
-    <article className="group relative flex flex-col rounded-xl transition-transform duration-150 ease-out hover:-translate-y-[2px] motion-reduce:transition-none motion-reduce:hover:translate-y-0 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-[var(--color-text)]">
+    <article className="group relative flex flex-col rounded-2xl border border-[#ececec] dark:border-[#262626] hover:border-[#d0d0d0] dark:hover:border-[#3a3a3a] p-3.5 transition-[transform,border-color] duration-150 ease-out hover:-translate-y-[2px] motion-reduce:transition-none motion-reduce:hover:translate-y-0 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-[var(--color-text)]">
       <div
         className={`relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-[#ececec] dark:border-[#262626] group-hover:border-[#d0d0d0] dark:group-hover:border-[#3a3a3a] shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-colors duration-150 ${
           isRetryStorm
